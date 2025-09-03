@@ -1,0 +1,99 @@
+Коллекции Postman
+1. Проверка состояния – Получить все платежи
+ "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", 
+          "content-type":"application/json", 
+          "trainer_token":"{{qiwi_token}}",
+          "Host": "api.qiwi.com" }
+        ],
+        "url": {{payout.api.url}/v1/agents/{agentId}/points/{pointId}/payments
+        }
+      },
+      
+2. Получить баланс – должен быть > 0
+"request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", 
+          "content-type":"application/json", 
+          "trainer_token":"{{qiwi_token}}",
+          "Host": "api.qiwi.com" }
+        ],
+        "url": {{payout.api.url}/v1/agents/{agentId}/points/{pointId}/balance
+        }
+      },
+      
+3. Создать платеж (1 руб) 
+В доке киви указан метод put, хотя для создания я применил бы POST
+"request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", 
+          "content-type":"application/json", 
+          "trainer_token":"{{qiwi_token}}",
+          "Host": "api.qiwi.com" }
+        ],
+        "url": {
+          {payout.api.url}/v1/agents/{agentId}/points/{pointId}/payments/{paymentId}
+        }
+        "body": {
+  "recipientDetails": {
+    "providerCode": "qiwi-wallet",
+    "fields": {
+      "account": "79123456789"    }
+  },
+  "amount": {
+    "value": "1.00",
+    "currency": "RUB"
+  },
+    }
+},
+
+4. Исполнения платежа
+"request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", 
+          "content-type":"application/json", 
+          "trainer_token":"{{qiwi_token}}",
+          "Host": "api.qiwi.com" }
+        ],
+        "url": {
+          {payout.api.url}/v1/agents/{agentId}/points/{pointId}/payments/{paymentId}/execute
+        }
+        "body": {
+  "paymentId": "c0d85b0b-a528-9c66-4a15-cb7a12eda9d6",
+  "creationDateTime": "2018-11-27T14:06:17.108+03:00",
+  "expirationDatetime": "2018-11-27T14:06:17.108+03:00",
+  "status": {
+    "value": "IN_PROGRESS",
+    "changedDateTime": "2018-11-27T14:06:17.108+03:00"
+  },
+  "recipientDetails": {
+    "providerCode": "qiwi-wallet",
+    "fields": {
+      "account": "79123456789"
+    }
+  },
+  "amount": {
+    "value": "2.00",
+    "currency": "RUB"
+  },
+  "commission": {
+    "value": "2.00",
+    "currency": "RUB"
+  },
+}
+},
+
+Так же ко всем запросам применил бы скрипты на статус и на проверку массива, везде где есть массив
+ {
+ "script": {
+          "exec": [
+            "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Response is JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ]
+        }
+    },
